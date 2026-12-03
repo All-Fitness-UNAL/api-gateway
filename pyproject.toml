@@ -1,6 +1,6 @@
 [project]
 name = "af-api-gateway"
-version = "0.0.0"
+version = "1.0.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
@@ -8,8 +8,13 @@ dependencies = [
     "django>=6.1.2",
     "django-filter>=26.2",
     "djangorestframework>=3.18.3",
+    "gunicorn>=26.2.0",
     "python-dotenv>=1.2.4",
+    "redis>=8.1.0",
 ]
+
+[tool.ruff]
+extend-exclude = ["**/migrations/**"]
 
 [tool.ruff.format]
 quote-style = "single"
@@ -92,3 +97,19 @@ ignore = [
     "EM101", # Flake8-errmsg - Checks for the use of string literals in exception constructors.
     "Q000", # Flake8-quotes - Checks for inconsistent quote usage in the codebase.
 ]
+
+[dependency-groups]
+dev = [
+    "time-machine>=3.6.0",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = [
+    "S105",    # Flake8-bandit - hardcoded passwords are test fixtures
+    "S106",    # Flake8-bandit - hardcoded passwords are test fixtures
+    "PLR2004", # Pylint - magic values are expected values in assertions
+    "PT009",   # Flake8-pytest-style - tests use Django's unittest-style TestCase
+    "PT027",   # Flake8-pytest-style - tests use Django's unittest-style TestCase
+]
+"**/tests.py" = ["S105", "S106", "PLR2004", "PT009", "PT027"]
+"api/testing.py" = ["PT009"]

@@ -1,0 +1,11 @@
+# Documentation
+docs/
+.env.example
+
+# Ignores
+.gitignore
+.dockerignore
+
+# docker-related
+Dockerfile
+docker-compose.yml
