@@ -1,0 +1,56 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # llm-service:
+  #   build:
+  #     context: ../dadm-llm-service
+  #     dockerfile: Dockerfile
+  #   depends_on:
+  #     redis:
+  #       condition: service_healthy
+  #   environment:
+  #     REDIS_ADDR: redis:6379
+  #     REDIS_TASK_QUEUE: allfitness:tasks:queue
+  #     REDIS_RESULT_PREFIX: "allfitness:results:"
+  #     MOCK_OPENROUTER: ${MOCK_OPENROUTER:-true}
+  #     OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+  #     # Keep the worker's typical worst case under the gateway's AI deadline.
+  #     OPENROUTER_TIMEOUT: ${OPENROUTER_TIMEOUT:-20s}
+  #     OPENROUTER_MAX_RETRIES: ${OPENROUTER_MAX_RETRIES:-1}
+  #   restart: unless-stopped
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      redis:
+        condition: service_healthy
+      llm-service:
+        condition: service_started
+    ports:
+      - "8000:8000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-docker-dev-only-insecure-secret-key}
+      DEBUG: ${DEBUG:-False}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,10.0.2.2,gateway}
+      REDIS_URL: redis://redis:6379/0
+      LLM_TASK_QUEUE: allfitness:tasks:queue
+      LLM_RESULT_PREFIX: "allfitness:results:"
+      AI_DEADLINE_SECONDS: ${AI_DEADLINE_SECONDS:-80}
+      GENERATION_CLIENT: generation.redis_client.RedisGenerationClient
+    volumes:
+      - gateway_data:/data
+    restart: unless-stopped
+
+volumes:
+  gateway_data:
