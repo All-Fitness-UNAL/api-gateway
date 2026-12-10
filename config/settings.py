@@ -109,7 +109,10 @@ DATABASES = {
         'NAME': getenv('DATABASE_PATH', str(BASE_DIR / 'db.sqlite3')),
         # AI requests keep threads busy for a long time; wait for write locks
         # instead of failing immediately.
-        'OPTIONS': {'timeout': 20},
+        # IMMEDIATE takes the write lock when the transaction starts: a deferred
+        # one that upgrades from read to write fails at once with "database is
+        # locked" (ignoring timeout) when routine and diet are generated in parallel.
+        'OPTIONS': {'timeout': 20, 'transaction_mode': 'IMMEDIATE'},
     },
 }
 
